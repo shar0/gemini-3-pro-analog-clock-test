@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analog Clock</title>
+  <style>
+    html,
+    body {
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: sans-serif;
+      user-select: none;
+      cursor: default;
+    }
+
+    .clock {
+      width: 280px;
+      /* Fit within 300x300 window */
+      height: 280px;
+      border: 5px solid #333;
+      border-radius: 50%;
+      position: relative;
+      background: white;
+      /* Clock face is white */
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      cursor: move;
+      /* Indicate draggable */
+    }
+
+    .number {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      pointer-events: none;
+    }
+
+    /* Position numerals */
+    .number:nth-child(1) {
+      transform: rotate(30deg);
+    }
+
+    .number:nth-child(1) span {
+      display: inline-block;
+      transform: rotate(-30deg);
+    }
+
+    .number:nth-child(2) {
+      transform: rotate(60deg);
+    }
+
+    .number:nth-child(2) span {
+      display: inline-block;
+      transform: rotate(-60deg);
+    }
+
+    .number:nth-child(3) {
+      transform: rotate(90deg);
+    }
+
+    .number:nth-child(3) span {
+      display: inline-block;
+      transform: rotate(-90deg);
+    }
+
+    .number:nth-child(4) {
+      transform: rotate(120deg);
+    }
+
+    .number:nth-child(4) span {
+      display: inline-block;
+      transform: rotate(-120deg);
+    }
+
+    .number:nth-child(5) {
+      transform: rotate(150deg);
+    }
+
+    .number:nth-child(5) span {
+      display: inline-block;
+      transform: rotate(-150deg);
+    }
+
+    .number:nth-child(6) {
+      transform: rotate(180deg);
+    }
+
+    .number:nth-child(6) span {
+      display: inline-block;
+      transform: rotate(-180deg);
+    }
+
+    .number:nth-child(7) {
+      transform: rotate(210deg);
+    }
+
+    .number:nth-child(7) span {
+      display: inline-block;
+      transform: rotate(-210deg);
+    }
+
+    .number:nth-child(8) {
+      transform: rotate(240deg);
+    }
+
+    .number:nth-child(8) span {
+      display: inline-block;
+      transform: rotate(-240deg);
+    }
+
+    .number:nth-child(9) {
+      transform: rotate(270deg);
+    }
+
+    .number:nth-child(9) span {
+      display: inline-block;
+      transform: rotate(-270deg);
+    }
+
+    .number:nth-child(10) {
+      transform: rotate(300deg);
+    }
+
+    .number:nth-child(10) span {
+      display: inline-block;
+      transform: rotate(-300deg);
+    }
+
+    .number:nth-child(11) {
+      transform: rotate(330deg);
+    }
+
+    .number:nth-child(11) span {
+      display: inline-block;
+      transform: rotate(-330deg);
+    }
+
+    .number:nth-child(12) {
+      transform: rotate(0deg);
+    }
+
+    .number:nth-child(12) span {
+      display: inline-block;
+      transform: rotate(0deg);
+    }
+
+    .hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      border-radius: 10px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .hour {
+      width: 6px;
+      height: 25%;
+      background: #333;
+      margin-left: -3px;
+    }
+
+    .minute {
+      width: 4px;
+      height: 35%;
+      background: #666;
+      margin-left: -2px;
+    }
+
+    .second {
+      width: 2px;
+      height: 40%;
+      background: red;
+      margin-left: -1px;
+    }
+
+    .center-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      background: #333;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="clock" data-tauri-drag-region>
+    <div class="number"><span>1</span></div>
+    <div class="number"><span>2</span></div>
+    <div class="number"><span>3</span></div>
+    <div class="number"><span>4</span></div>
+    <div class="number"><span>5</span></div>
+    <div class="number"><span>6</span></div>
+    <div class="number"><span>7</span></div>
+    <div class="number"><span>8</span></div>
+    <div class="number"><span>9</span></div>
+    <div class="number"><span>10</span></div>
+    <div class="number"><span>11</span></div>
+    <div class="number"><span>12</span></div>
+
+    <div class="hand hour"></div>
+    <div class="hand minute"></div>
+    <div class="hand second"></div>
+    <div class="center-dot"></div>
+  </div>
+
+  <script>
+    // Use global Tauri object
+    const {
+      getCurrentWindow
+    } = window.__TAURI__.window;
+
+    // Set initial time
+    function updateClock() {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = now.getMinutes();
+      const seconds = now.getSeconds();
+
+      const hourDeg = (hours % 12) * 30 + minutes * 0.5;
+      const minuteDeg = minutes * 6 + seconds * 0.1;
+      const secondDeg = seconds * 6;
+
+      document.querySelector('.hour').style.transform = `rotate(${hourDeg}deg)`;
+      document.querySelector('.minute').style.transform = `rotate(${minuteDeg}deg)`;
+      document.querySelector('.second').style.transform = `rotate(${secondDeg}deg)`;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Right click to close
+    document.addEventListener('contextmenu', async (e) => {
+      e.preventDefault();
+      try {
+        const appWindow = getCurrentWindow();
+        await appWindow.close();
+      } catch (err) {
+        console.error('Failed to close window:', err);
+      }
+    });
+  </script>
+</body>
+
+</html>
